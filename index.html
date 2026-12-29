@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رسالة صغيرة لكِ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #120c10;
+      --bg-2: #24131c;
+      --accent: #f3b59b;
+      --accent-soft: rgba(243, 181, 155, 0.22);
+      --text: #fbf3ef;
+      --muted: #d6beb6;
+      --card: rgba(255, 248, 244, 0.06);
+      --border: rgba(255, 248, 244, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Tajawal', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(214, 114, 118, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(243, 181, 155, 0.18), transparent 50%),
+        linear-gradient(155deg, var(--bg-1), var(--bg-2));
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    canvas#sparkles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: min(560px, 100%);
+      margin: auto;
+    }
+
+    /* شاشة الافتتاح */
+    .intro-card {
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 44px 28px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .intro-card.hide {
+      opacity: 0;
+      transform: translateY(-18px) scale(0.97);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+
+    .seal {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 30%, #ffd2be, #c66b72);
+      box-shadow: 0 0 0 10px var(--accent-soft), 0 12px 35px rgba(198, 107, 114, 0.45);
+      animation: pulse 2.8s ease-in-out infinite;
+      font-size: 32px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 10px var(--accent-soft), 0 12px 35px rgba(198, 107, 114, 0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 18px rgba(243, 181, 155, 0.08), 0 16px 45px rgba(198, 107, 114, 0.6); }
+    }
+
+    .intro-title {
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .intro-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 28px;
+      line-height: 1.7;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      border-radius: 999px;
+      padding: 13px 28px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-primary {
+      color: #211016;
+      background: linear-gradient(135deg, #ffd4c2, #e99a88);
+      box-shadow: 0 10px 28px rgba(233, 154, 136, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(233, 154, 136, 0.5);
+    }
+
+    /* بطاقة الرسالة */
+    .letter-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      border-radius: 30px;
+      padding: clamp(28px, 6vw, 48px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .letter-card.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--accent);
+      border: 1px solid rgba(243, 181, 155, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+    }
+
+    .lines {
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.3rem, 3.1vw, 1.78rem);
+      line-height: 2;
+      min-height: 240px;
+    }
+
+    .line {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(4px);
+      transition: opacity 0.9s ease, transform 0.9s ease, filter 0.9s ease;
+      margin-bottom: 10px;
+    }
+
+    .line.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .verse {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .highlight {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* حاوية الفيديو داخل البطاقة */
+    .video-wrap {
+      display: none;
+      margin-top: 24px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(243, 181, 155, 0.28);
+      background: rgba(12, 7, 10, 0.6);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .video-wrap.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .video-wrap video {
+      display: block;
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      background: #0d080a;
+    }
+
+    .video-note {
+      display: none;
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .video-note.show {
+      display: block;
+    }
+
+    .actions {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .actions.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn-ghost {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .reply-box {
+      margin-top: 22px;
+      text-align: center;
+      min-height: 36px;
+      color: var(--accent);
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+
+    /* البنر العائم في منتصف الشاشة */
+    .banner-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(10, 6, 9, 0.45);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .banner-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .floating-banner {
+      width: min(360px, 100%);
+      text-align: center;
+      background: rgba(36, 19, 28, 0.94);
+      border: 1px solid rgba(243, 181, 155, 0.38);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.35s ease;
+    }
+
+    .banner-backdrop.open .floating-banner {
+      transform: translateY(0) scale(1);
+    }
+
+    .banner-title {
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .banner-subtitle {
+      font-family: 'Amiri', serif;
+      font-size: 1.25rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .banner-text {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .banner-btn {
+      padding: 10px 26px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sparkles"></canvas>
+
+  <audio id="bgAudio" src="audio.mp3" preload="auto" loop></audio>
+
+  <main class="stage">
+    <section class="intro-card" id="intro">
+      <div class="seal">✦</div>
+      <h1 class="intro-title">في شيء بسيط حبيت أقوله</h1>
+      <p class="intro-sub">خذي نفساً هادئة واضغطي بالأسفل لفتح الرسالة.</p>
+      <button class="btn btn-primary" id="openBtn" type="button">افتح الرسالة</button>
+    </section>
+
+    <section class="letter-card" id="letter">
+      <span class="tag">اعتراف صادق</span>
+      <div class="lines" id="lines">
+        <p class="line" data-delay="250">يضحكني شلون سويت صفحة كاملة علمود جملة وحدة،</p>
+        <p class="line" data-delay="1450">بس الصدگ صرتي اكثر تفصيله تشغل بالي بيومي.</p>
+        <p class="line verse" data-delay="2850">«لعينيكِ ما يلقى الفؤاد وما لقي، وللحبّ ما لم يبقَ منّي وما بقي».</p>
+        <p class="line" data-delay="4250">ما أضغط عليج بجواب سريع ولا بحجي جبير،</p>
+        <p class="line highlight" data-delay="5800">يكفيني تدرين گلبي مال إلج من زمان.</p>
+      </div>
+
+      <div class="video-wrap" id="videoWrap">
+        <video id="reactionVideo" preload="metadata" playsinline controls>
+          <source src="video_1.mp4" type="video/mp4">
+          <source src="video.mp4.mp4" type="video/mp4">
+          <source src="video.mp4" type="video/mp4">
+        </video>
+      </div>
+      <p class="video-note" id="videoNote">تعذر تحميل ملف الفيديو، تأكد من وجوده بجانب index.html.</p>
+
+      <div class="actions" id="actions">
+        <button class="btn btn-primary" id="loveBtn" type="button">أحببت</button>
+        <button class="btn btn-ghost" id="thinkBtn" type="button">خليني أفكر</button>
+      </div>
+
+      <div class="reply-box" id="reply"></div>
+    </section>
+  </main>
+
+  <div class="banner-backdrop" id="bannerBackdrop" role="dialog" aria-modal="true" aria-labelledby="bannerTitle">
+    <div class="floating-banner">
+      <div class="banner-title" id="bannerTitle">موافقة</div>
+      <div class="banner-subtitle">الحمد لله</div>
+      <p class="banner-text">تم تسجيل ردك بلطف.</p>
+      <button class="btn btn-primary banner-btn" id="closeBannerBtn" type="button">موافقة</button>
+    </div>
+  </div>
+
+  <script>
+    // جسيمات ضوئية هادئة في الخلفية
+    const canvas = document.getElementById('sparkles');
+    const ctx = canvas.getContext('2d');
+    let dots = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      dots = Array.from({ length: Math.min(55, Math.floor(canvas.width / 24)) }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.6,
+        vy: Math.random() * 0.35 + 0.12,
+        vx: (Math.random() - 0.5) * 0.25,
+        a: Math.random() * 0.6 + 0.15
+      }));
+    }
+
+    function animateDots() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const d of dots) {
+        d.y -= d.vy;
+        d.x += d.vx;
+        if (d.y < -10) { d.y = canvas.height + 10; d.x = Math.random() * canvas.width; }
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(243, 181, 155, ${d.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateDots);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    animateDots();
+
+    // عناصر الواجهة والصوت والفيديو
+    const openBtn = document.getElementById('openBtn');
+    const intro = document.getElementById('intro');
+    const letter = document.getElementById('letter');
+    const actions = document.getElementById('actions');
+    const reply = document.getElementById('reply');
+    const loveBtn = document.getElementById('loveBtn');
+    const thinkBtn = document.getElementById('thinkBtn');
+
+    const bgAudio = document.getElementById('bgAudio');
+    const videoWrap = document.getElementById('videoWrap');
+    const reactionVideo = document.getElementById('reactionVideo');
+    const videoNote = document.getElementById('videoNote');
+
+    const bannerBackdrop = document.getElementById('bannerBackdrop');
+    const closeBannerBtn = document.getElementById('closeBannerBtn');
+
+    let lineTimers = [];
+    let bannerTimer = null;
+    let fadeInterval = null;
+    let audioFileFailed = false;
+    let videoFileFailed = false;
+    let savedAudioVolume = 0.65;
+    let wasBgPausedByVideo = false;
+    let audioStartedOnce = false;
+
+    // بديل صوتي هادئ عبر Web Audio API إذا لم يتوفر ملف audio.mp3
+    let fallbackCtx = null;
+    let fallbackGain = null;
+    let fallbackOsc = null;
+    let fallbackPlaying = false;
+
+    function startFallbackAudio() {
+      if (fallbackPlaying) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      fallbackCtx = fallbackCtx || new AudioContextClass();
+      if (fallbackCtx.state === 'suspended') fallbackCtx.resume();
+
+      fallbackGain = fallbackCtx.createGain();
+      fallbackGain.gain.setValueAtTime(0.0001, fallbackCtx.currentTime);
+      fallbackGain.gain.exponentialRampToValueAtTime(0.03, fallbackCtx.currentTime + 2);
+
+      fallbackOsc = fallbackCtx.createOscillator();
+      fallbackOsc.type = 'sine';
+      fallbackOsc.frequency.setValueAtTime(220, fallbackCtx.currentTime);
+
+      fallbackOsc.connect(fallbackGain);
+      fallbackGain.connect(fallbackCtx.destination);
+      fallbackOsc.start();
+      fallbackPlaying = true;
+    }
+
+    function duckBackgroundAudio() {
+      if (fallbackPlaying && fallbackGain && fallbackCtx) {
+        fallbackGain.gain.cancelScheduledValues(fallbackCtx.currentTime);
+        fallbackGain.gain.setTargetAtTime(0.0001, fallbackCtx.currentTime, 0.12);
+      } else if (!bgAudio.paused) {
+        savedAudioVolume = bgAudio.volume || 0.65;
+        wasBgPausedByVideo = true;
+        bgAudio.pause();
+      }
+    }
+
+    function restoreBackgroundAudio() {
+      if (!audioStartedOnce) return;
+      if (fallbackPlaying && fallbackGain && fallbackCtx) {
+        fallbackGain.gain.cancelScheduledValues(fallbackCtx.currentTime);
+        fallbackGain.gain.setTargetAtTime(0.03, fallbackCtx.currentTime, 0.25);
+      } else if (wasBgPausedByVideo && !bgAudio.muted) {
+        wasBgPausedByVideo = false;
+        fadeInAudio(savedAudioVolume, 900);
+      }
+    }
+
+    bgAudio.addEventListener('error', () => {
+      audioFileFailed = true;
+    });
+
+    const sources = [...reactionVideo.querySelectorAll('source')];
+    sources.forEach((src, idx) => {
+      src.addEventListener('error', () => {
+        if (idx === sources.length - 1) {
+          videoFileFailed = true;
+          videoWrap.classList.remove('visible');
+          videoWrap.style.display = 'none';
+          videoNote.classList.add('show');
+        }
+      });
+    });
+
+    reactionVideo.addEventListener('play', duckBackgroundAudio);
+    reactionVideo.addEventListener('ended', restoreBackgroundAudio);
+
+    function clearLineTimers() {
+      lineTimers.forEach(id => clearTimeout(id));
+      lineTimers = [];
+    }
+
+    function playLinesSequence() {
+      clearLineTimers();
+      const lines = [...document.querySelectorAll('.line')];
+      lines.forEach(line => line.classList.remove('visible'));
+      actions.classList.remove('visible');
+
+      let maxDelay = 0;
+      lines.forEach(line => {
+        const delay = Number(line.dataset.delay || 0);
+        maxDelay = Math.max(maxDelay, delay);
+        const id = setTimeout(() => line.classList.add('visible'), delay);
+        lineTimers.push(id);
+      });
+
+      const actionsId = setTimeout(() => actions.classList.add('visible'), maxDelay + 900);
+      lineTimers.push(actionsId);
+    }
+
+    function fadeInAudio(targetVolume = 0.65, durationMs = 2000) {
+      clearInterval(fadeInterval);
+      bgAudio.volume = 0;
+      bgAudio.muted = false;
+
+      bgAudio.play().then(() => {
+        const steps = 24;
+        const stepTime = durationMs / steps;
+        const increment = targetVolume / steps;
+        let currentStep = 0;
+
+        fadeInterval = setInterval(() => {
+          currentStep += 1;
+          bgAudio.volume = Math.min(targetVolume, currentStep * increment);
+          if (currentStep >= steps) {
+            clearInterval(fadeInterval);
+          }
+        }, stepTime);
+      }).catch(() => {
+        if (audioFileFailed || bgAudio.readyState === 0) {
+          startFallbackAudio();
+        }
+      });
+    }
+
+    openBtn.addEventListener('click', () => {
+      audioStartedOnce = true;
+      intro.classList.add('hide');
+      fadeInAudio(0.65, 2000);
+
+      setTimeout(() => {
+        letter.classList.add('show');
+        playLinesSequence();
+      }, 380);
+    });
+
+    function showBanner() {
+      clearTimeout(bannerTimer);
+      bannerBackdrop.classList.add('open');
+      bannerTimer = setTimeout(() => {
+        bannerBackdrop.classList.remove('open');
+      }, 3800);
+    }
+
+    function hideBanner() {
+      clearTimeout(bannerTimer);
+      bannerBackdrop.classList.remove('open');
+    }
+
+    loveBtn.addEventListener('click', () => {
+      reply.textContent = 'أجمل رد ممكن يوصلني اليوم.';
+      showBanner();
+
+      if (!videoFileFailed) {
+        videoWrap.style.display = 'block';
+        videoNote.classList.remove('show');
+        requestAnimationFrame(() => videoWrap.classList.add('visible'));
+        reactionVideo.load();
+        reactionVideo.currentTime = 0;
+        reactionVideo.muted = false;
+        reactionVideo.volume = 0.5;
+        reactionVideo.play().catch(() => {});
+      } else {
+        videoNote.classList.add('show');
+      }
+    });
+
+    closeBannerBtn.addEventListener('click', hideBanner);
+
+    bannerBackdrop.addEventListener('click', (e) => {
+      if (e.target === bannerBackdrop) hideBanner();
+    });
+
+    thinkBtn.addEventListener('click', () => {
+      reply.textContent = 'خذي وقتج كامل، أنا موجود.';
+    });
+  </script>
+</body>
+</html>
